@@ -1,0 +1,116 @@
+FTL là gì
+
+FTL là viết tắt của Flash Translation Layer.
+
+Đây là lớp ánh xạ do controller SSD quản lý, dùng để:
+
+nhận LBA từ hệ điều hành
+
+ánh xạ sang page/block NAND vật lý thật
+
+Ví dụ:
+
+hệ điều hành muốn ghi LBA 500
+
+controller quyết định lưu ở page vật lý X
+
+sau khi cập nhật dữ liệu, LBA 500 có thể được ánh xạ sang page vật lý Y mới
+
+Hệ điều hành không biết chuyện này, chỉ thấy cùng một địa chỉ logic.
+
+FTL là lý do SSD:
+
+linh hoạt
+
+tối ưu tuổi thọ
+
+xử lý bad block
+
+hỗ trợ wear leveling
+
+TRIM là gì
+
+Khi bạn xóa file trên hệ điều hành, SSD không tự biết ngay page nào thực sự không còn cần nữa.
+Lệnh TRIM cho SSD biết rằng:
+
+những LBA này không còn chứa dữ liệu hữu ích
+
+có thể dọn chúng sau
+
+Lợi ích của TRIM:
+
+giảm dữ liệu rác
+
+giúp garbage collection hiệu quả hơn
+
+giảm write amplification
+
+giữ tốc độ SSD ổn định hơn
+
+làm dữ liệu đã xóa khó phục hồi hơn
+
+6) ECC, Wear Leveling, Write Amplification
+ECC là gì
+
+ECC là viết tắt của Error Correcting Code.
+
+Đây là cơ chế phát hiện và sửa lỗi bit.
+
+Vì sao cần ECC:
+
+HDD có thể gặp lỗi đọc do nhiễu từ, bad sector
+
+SSD có thể gặp lỗi vì điện tích rò, cell hao mòn, nhiễu đọc
+
+Controller dùng ECC để:
+
+phát hiện bit sai
+
+sửa một số lỗi trong giới hạn nhất định
+
+đảm bảo dữ liệu trả về vẫn đúng
+
+Nếu lỗi vượt quá khả năng ECC:
+
+dữ liệu có thể hỏng
+
+ổ đĩa có thể báo lỗi đọc
+
+Wear leveling là gì
+
+Cell NAND trong SSD chỉ chịu được số lần ghi/xóa hữu hạn.
+
+Nếu cứ dùng mãi một vùng, vùng đó sẽ hỏng trước.
+Wear leveling là kỹ thuật dàn đều số lần ghi/xóa lên các block khác nhau để kéo dài tuổi thọ SSD.
+
+Có thể hiểu đơn giản:
+
+block nào ít dùng thì ưu tiên dùng thêm
+
+block nào bị dùng quá nhiều thì giảm tải
+
+Nhờ vậy SSD không chết sớm chỉ vì một vài vùng bị ghi quá mức.
+
+Write amplification là gì
+
+Write amplification xảy ra khi lượng dữ liệu SSD thực sự phải ghi bên trong lớn hơn lượng dữ liệu mà hệ điều hành yêu cầu ghi.
+
+Ví dụ:
+
+bạn sửa 4 KB
+
+nhưng SSD phải di chuyển dữ liệu hợp lệ, xóa block, ghi lại nhiều page
+
+tổng ghi nội bộ có thể thành 16 KB, 32 KB hoặc hơn
+
+Đó là write amplification.
+
+Hệ quả:
+
+giảm hiệu năng
+
+tăng hao mòn SSD
+
+tăng nhu cầu garbage collection
+
+TRIM, over-provisioning và controller tốt sẽ giúp giảm write amplification.

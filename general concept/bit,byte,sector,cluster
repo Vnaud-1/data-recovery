@@ -1,0 +1,90 @@
+1) Bit, Byte, Sector, Cluster
+Bit là gì
+
+Bit là đơn vị nhỏ nhất của dữ liệu trong máy tính.
+Bit chỉ có 2 trạng thái:
+
+0
+
+1
+
+Mọi dữ liệu trong máy tính, từ chữ, ảnh, âm thanh đến video, cuối cùng đều được biểu diễn bằng rất nhiều bit.
+
+Ví dụ:
+
+chữ A
+
+một pixel trong ảnh
+
+một số nguyên
+
+đều chỉ là các mẫu bit khác nhau.
+
+Byte là gì
+
+Byte là nhóm gồm 8 bit.
+
+Ví dụ:
+
+01000001 là một byte
+
+byte này có thể biểu diễn ký tự A trong mã ASCII
+
+Một số đơn vị thường gặp:
+
+1 Byte = 8 bit
+
+1 KB ≈ 1024 Byte
+
+1 MB ≈ 1024 KB
+
+1 GB ≈ 1024 MB
+
+1 TB ≈ 1024 GB
+
+Sector là gì
+
+Sector là đơn vị lưu trữ vật lý nhỏ trên ổ đĩa mà thiết bị có thể quản lý hoặc truy cập.
+
+Trên HDD, sector là một phần nhỏ của một vòng tròn dữ liệu trên đĩa từ.
+
+Trên giao tiếp hiện đại, hệ điều hành thường thấy sector logic như các khối có kích thước cố định.
+
+Kích thước thường gặp:
+
+512 byte
+
+4096 byte (4K sector)
+
+Sector là đơn vị thấp hơn cluster.
+
+Cluster là gì
+
+Cluster là đơn vị phân bổ dữ liệu của file system.
+Một cluster có thể gồm:
+
+1 sector
+
+hoặc nhiều sector
+
+Ví dụ:
+
+sector vật lý: 512 byte
+
+cluster của file system: 4096 byte
+
+Khi đó 1 cluster = 8 sector.
+
+Hệ điều hành thường cấp phát file theo cluster chứ không theo từng byte.
+
+Vì vậy một file rất nhỏ vẫn chiếm ít nhất 1 cluster.
+
+Ví dụ:
+
+file 1 KB
+
+cluster 4 KB
+
+thì file đó vẫn chiếm 4 KB trên đĩa.
+
+Điều này dẫn đến khái niệm slack space: phần còn thừa trong cluster cuối cùng của file.

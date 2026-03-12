@@ -1,0 +1,764 @@
+format, secure erase, recovery
+1. Trước hết phải tách 3 mức khác nhau
+
+Nhiều người hay gộp chung “xóa” với “mất dữ liệu”, nhưng thật ra phải tách ra 3 lớp:
+
+Lớp 1: mức file system
+
+Đây là nơi quản lý:
+
+tên file
+
+thư mục
+
+metadata
+
+cluster/block logic nào đang thuộc file nào
+
+Lớp 2: mức địa chỉ logic
+
+Đây là các LBA mà hệ điều hành thấy.
+
+Lớp 3: mức vật lý
+
+Đây là nơi dữ liệu thực sự nằm:
+
+HDD: sector vật lý trên platter
+
+SSD: page/block NAND thật, phía sau FTL
+
+Muốn hiểu format, secure erase, recovery thì phải luôn tự hỏi:
+
+nó thay đổi lớp nào?
+
+chỉ metadata?
+
+cả file system?
+
+hay động tới dữ liệu vật lý thật?
+
+2. Delete và format khác nhau ở đâu?
+Delete file
+
+Khi bạn xóa 1 file, thường chuyện xảy ra chủ yếu ở:
+
+metadata của file
+
+đánh dấu vùng lưu trữ là có thể dùng lại
+
+Nghĩa là:
+
+file “biến mất” khỏi góc nhìn hệ điều hành
+
+nhưng dữ liệu thực có thể vẫn còn
+
+Format
+
+Format không nhắm vào 1 file cụ thể, mà nhắm vào cấu trúc quản lý của cả volume/phân vùng.
+
+Nói đơn giản:
+
+delete = xóa món hàng khỏi danh sách
+
+format = làm lại cả sơ đồ quản lý kho
+
+3. Format là gì về bản chất?
+
+Format là quá trình chuẩn bị một phân vùng hoặc thiết bị để dùng với một file system.
+
+Tùy loại format, nó có thể làm các việc như:
+
+tạo boot sector / volume metadata
+
+tạo bảng quản lý file system
+
+tạo root directory ban đầu
+
+đặt thông số cluster size
+
+đánh dấu toàn bộ không gian là trống
+
+đôi khi kiểm tra bề mặt hoặc ghi dữ liệu mới
+
+Điểm rất quan trọng:
+
+Format không phải lúc nào cũng đồng nghĩa với “xóa sạch vật lý mọi dữ liệu cũ”.
+
+4. Quick format là gì?
+4.1. Ý tưởng
+
+Quick format là kiểu format nhanh, thường:
+
+tạo lại cấu trúc file system
+
+reset thông tin quản lý chính
+
+đánh dấu không gian là sẵn sàng dùng
+
+Nhưng thường không quét và ghi đè toàn bộ dữ liệu cũ.
+
+4.2. Điều đó có nghĩa gì?
+
+Sau quick format:
+
+hệ điều hành nhìn ổ như “trống”
+
+nhưng rất nhiều dữ liệu cũ có thể vẫn còn nằm trên các sector/page cũ
+
+Tức là:
+
+mất “bản đồ”
+
+chưa chắc mất “ngôi nhà”
+
+5. Full format là gì?
+5.1. Về ý tưởng
+
+Full format sâu hơn quick format.
+
+Tùy hệ điều hành và công cụ, nó có thể:
+
+kiểm tra các vùng lưu trữ
+
+đánh dấu lỗi
+
+ghi dữ liệu lên toàn volume
+
+hoặc ít nhất thực hiện xử lý nhiều hơn quick format
+
+5.2. Vì sao recovery khó hơn?
+
+Vì nếu full format có ghi đè hoặc quét sâu:
+
+dữ liệu cũ dễ bị phá hơn
+
+metadata cũ mất nhiều hơn
+
+phần còn lại cũng rối hơn
+
+Nói ngắn:
+quick format thường chỉ thay sơ đồ quản lý; full format có thể đụng mạnh vào chính vùng dữ liệu.
+
+6. Tại sao quick format vẫn hay cứu được?
+
+Vì recovery dựa vào 2 nguồn chính:
+
+Nguồn 1: metadata còn sót
+
+Dù file system mới đã được tạo, vẫn có thể còn dấu vết metadata cũ ở đâu đó.
+
+Nguồn 2: nội dung file còn nằm trên vùng dữ liệu cũ
+
+Nếu chưa bị ghi đè, phần mềm có thể quét dữ liệu thô để tìm file.
+
+Đó là lý do sau quick format, đặc biệt trên HDD, người ta vẫn hay phục hồi được khá nhiều.
+
+7. Format trên HDD và SSD khác nhau rất nhiều
+HDD
+
+Nếu quick format:
+
+dữ liệu từ tính cũ thường còn
+
+chỉ là file system mới không còn biết đến nó
+
+Nếu chưa ghi đè nhiều:
+
+cơ hội recovery còn tốt
+
+SSD
+
+Câu chuyện khó hơn vì:
+
+FTL che vị trí thật
+
+TRIM có thể được gửi
+
+garbage collection có thể dọn page đã bỏ
+
+dữ liệu logic biến mất nhanh hơn
+
+Nên:
+quick format trên SSD có thể tệ hơn nhiều về mặt recovery so với quick format trên HDD.
+
+8. Khi format, metadata thay đổi thế nào?
+
+Hãy nhớ file system là “sổ quản lý”.
+
+Quick format thường làm:
+
+tạo sổ quản lý mới
+
+reset hoặc thay bảng phân bổ/metadata chính
+
+xóa hoặc thay root structure cũ
+
+Điều này có nghĩa:
+
+tên file cũ thường mất
+
+đường dẫn thư mục cũ thường mất
+
+file system không còn “trỏ” tới dữ liệu cũ nữa
+
+Nhưng:
+
+dữ liệu thật ở nhiều vùng chưa chắc đã mất
+
+Nên recovery sau format thường hay gặp tình huống:
+
+cứu được file
+
+nhưng mất tên gốc
+
+mất cây thư mục
+
+file bị đổi thành tên kiểu file0001.jpg
+
+9. Secure erase là gì?
+
+Đây là phần cực quan trọng.
+
+Secure erase là cách xóa dữ liệu theo hướng làm cho việc phục hồi trở nên rất khó hoặc không thể bằng phương pháp thông thường.
+
+Nhưng cách làm trên HDD và SSD khác nhau rất lớn.
+
+10. Secure erase trên HDD
+10.1. Bản chất
+
+Với HDD, dữ liệu nằm tương đối “ổn định” trên sector vật lý cho tới khi bị ghi đè.
+
+Nên secure erase trên HDD thường dựa trên ý tưởng:
+
+ghi đè dữ liệu cũ bằng mẫu khác
+
+hoặc dùng lệnh firmware để xóa/ghi lại toàn ổ
+
+10.2. Tại sao ghi đè có tác dụng?
+
+Vì trạng thái từ tính cũ bị thay bằng trạng thái mới.
+
+Nếu sector cũ đã bị ghi đè đúng cách:
+
+recovery thông thường hầu như không còn ý nghĩa
+
+10.3. Một hiểu lầm phổ biến
+
+Nhiều người nghĩ phải ghi đè rất nhiều lần mới xóa được.
+Trong thực tế hiện đại, với nhiều tình huống thông thường, một lần ghi đè đúng cách đã đủ để làm dữ liệu cũ không thể phục hồi bằng công cụ phổ thông.
+
+11. Secure erase trên SSD
+
+Đây mới là chỗ dễ nhầm nhất.
+
+11.1. Vì sao SSD không thể xử lý như HDD?
+
+Vì SSD dùng:
+
+FTL
+
+out-of-place update
+
+wear leveling
+
+garbage collection
+
+Nên nếu bạn “ghi đè file” từ hệ điều hành, chưa chắc dữ liệu mới đã được ghi vào đúng cell vật lý cũ.
+
+Có thể chuyện thật sự xảy ra là:
+
+dữ liệu mới được ghi sang page mới
+
+page cũ bị invalid
+
+cell cũ vẫn chưa bị xóa ngay
+
+Vì vậy:
+ghi đè kiểu thông thường từ phía hệ điều hành không phải lúc nào cũng là secure erase thật trên SSD.
+
+11.2. Secure erase đúng nghĩa trên SSD
+
+Thường phải dựa vào:
+
+lệnh firmware của ổ
+
+secure erase command
+
+sanitize
+
+crypto erase với ổ mã hóa sẵn
+
+Lúc đó controller tự xử lý ở mức bên trong:
+
+xóa mapping
+
+xóa block
+
+hoặc làm dữ liệu cũ mất khả năng giải mã
+
+12. Crypto erase là gì?
+
+Một số SSD tự mã hóa dữ liệu bên trong.
+
+Khi đó, thay vì phải xóa vật lý từng cell ngay, controller có thể:
+
+hủy khóa mã hóa
+
+tạo khóa mới
+
+Kết quả:
+
+dữ liệu cũ dù còn nằm trên NAND cũng trở nên vô nghĩa vì không giải mã được nữa
+
+Đây là một kiểu sanitize/erase rất nhanh và hiệu quả trong một số thiết kế.
+
+13. Data recovery là gì?
+
+Data recovery là quá trình cố lấy lại dữ liệu đã:
+
+bị xóa
+
+bị format
+
+mất phân vùng
+
+hỏng file system
+
+hoặc nằm trên thiết bị có lỗi
+
+Có 2 nhóm lớn:
+
+Nhóm 1: logical recovery
+
+Thiết bị còn đọc được tương đối bình thường, nhưng:
+
+file bị xóa
+
+phân vùng mất
+
+metadata hỏng
+
+file system lỗi
+
+Nhóm 2: physical recovery
+
+Thiết bị có vấn đề phần cứng:
+
+HDD kêu lạch cạch
+
+đầu đọc lỗi
+
+PCB lỗi
+
+SSD chết controller, lỗi chip, mất nhận
+
+Nhóm 2 khó hơn rất nhiều.
+
+14. Logical recovery hoạt động ra sao?
+
+Có 2 chiến lược chính.
+
+14.1. Dựa vào metadata
+
+Nếu metadata còn đủ, recovery tool có thể tìm lại:
+
+tên file
+
+thư mục
+
+kích thước
+
+danh sách cluster/block logic
+
+Ưu điểm:
+
+file khôi phục thường nguyên vẹn hơn
+
+giữ được tên file
+
+giữ được cấu trúc thư mục
+
+Nhược điểm:
+
+nếu metadata hỏng nặng thì cách này yếu đi rất nhiều
+
+14.2. File carving
+
+Nếu metadata không còn đáng tin, công cụ sẽ quét dữ liệu thô để tìm:
+
+file signature
+
+header/footer
+
+cấu trúc định dạng file
+
+Ví dụ:
+
+JPEG có dấu hiệu đầu file riêng
+
+PDF có header riêng
+
+ZIP/DOCX có cấu trúc riêng
+
+Ưu điểm:
+
+dùng được cả khi file system hỏng nặng hoặc đã format
+
+Nhược điểm:
+
+dễ mất tên file
+
+dễ mất thư mục
+
+file phân mảnh dễ lỗi hoặc phục hồi thiếu
+
+15. Vì sao file carving hay lỗi với file phân mảnh?
+
+Nếu file nằm liền mạch:
+
+công cụ tìm được đầu file
+
+đọc tiếp liên tục
+
+cơ hội dựng đúng cao
+
+Nếu file bị phân mảnh:
+
+phần đầu file ở chỗ này
+
+phần giữa và cuối nằm chỗ khác
+
+không còn metadata để chỉ đường
+
+Khi đó tool có thể:
+
+cắt thiếu
+
+ghép sai
+
+cứu được file nhưng bị hỏng
+
+Điều này đặc biệt hay gặp với:
+
+video
+
+file lớn
+
+database
+
+file máy ảo
+
+archive lớn
+
+16. Recovery sau delete khác recovery sau format thế nào?
+Sau delete
+
+Thường:
+
+metadata có thể còn nhiều hơn
+
+vùng dữ liệu cũ chưa chắc bị đụng
+
+cây thư mục còn cơ hội giữ tốt hơn
+
+Sau quick format
+
+Thường:
+
+metadata chính bị thay nhiều hơn
+
+file system cũ mất cấu trúc nặng hơn
+
+recovery phải dựa nhiều hơn vào carving hoặc quét sâu
+
+Sau full format
+
+Thường:
+
+cơ hội thấp hơn nữa
+
+đặc biệt nếu có ghi đè hoặc TRIM mạnh trên SSD
+
+17. Recovery trên HDD
+
+Đây là môi trường “dễ thở” hơn cho người học recovery.
+
+Vì sao?
+
+Vì trên HDD:
+
+dữ liệu vật lý ổn định hơn
+
+xóa file thường chỉ bỏ metadata
+
+quick format thường không xóa sạch sector cũ
+
+không có FTL kiểu SSD
+
+không có TRIM/garbage collection như SSD
+
+Nên nếu:
+
+chưa ghi thêm
+
+chưa format sâu
+
+ổ còn khỏe
+
+thì cơ hội tốt hơn nhiều.
+
+18. Recovery trên SSD
+
+Đây là môi trường khó hơn rất nhiều.
+
+Vì sao?
+
+Vì ngoài chuyện metadata/file system, còn có:
+
+FTL che ánh xạ thật
+
+TRIM báo bỏ vùng logic
+
+garbage collection dọn page invalid
+
+wear leveling di chuyển dữ liệu
+
+controller xử lý quá nhiều thứ kín bên trong
+
+Kết quả:
+
+dữ liệu đã xóa có thể biến mất khỏi tầm với logic rất nhanh
+
+recovery tool ở mức người dùng khó “bới” xuống lớp vật lý thật
+
+19. “Mới xóa xong có cứu được không?”
+Với HDD
+
+Thường khả năng tốt nếu:
+
+dừng dùng ngay
+
+chưa ghi thêm
+
+chưa cài thêm phần mềm lên ổ đó
+
+chưa chống phân mảnh
+
+chưa format lại
+
+Với SSD
+
+Khó đoán hơn nhiều. Nếu:
+
+TRIM đã gửi
+
+controller đã dọn
+
+thì cửa recovery có thể đóng rất nhanh.
+
+20. “Format rồi có cứu được không?”
+
+Câu trả lời đúng là:
+
+Còn tùy loại format, loại ổ, và sau đó bạn đã làm gì tiếp.
+
+Khả năng thường cao hơn khi:
+
+là HDD
+
+chỉ quick format
+
+chưa ghi thêm dữ liệu
+
+ổ không lỗi vật lý
+
+Khả năng thấp hơn khi:
+
+là SSD
+
+TRIM hoạt động
+
+đã full format
+
+đã chép thêm dữ liệu mới
+
+đã secure erase/sanitize
+
+21. Vì sao phải dừng dùng ổ ngay?
+
+Vì mọi thao tác mới đều có thể:
+
+ghi đè cluster/sector cũ trên HDD
+
+kích hoạt thêm write activity trên SSD
+
+khiến page cũ bị dọn nhanh hơn
+
+làm metadata cũ bị phá thêm
+
+Đây là nguyên tắc số 1 trong recovery:
+
+Muốn cứu, trước hết phải ngừng gây hại thêm.
+
+22. Vì sao nên tạo image trước?
+
+Nếu dữ liệu quan trọng, cách làm đúng là:
+
+tạo image sector-by-sector hoặc clone ổ trước
+
+làm recovery trên bản sao
+
+Vì:
+
+bản gốc được giữ nguyên
+
+nếu tool recovery chạy sai, vẫn còn bản gốc
+
+tránh đọc đi đọc lại trực tiếp trên ổ đang yếu
+
+Điều này đặc biệt quan trọng khi:
+
+HDD có bad sector
+
+ổ đọc chậm bất thường
+
+dữ liệu quý
+
+23. Bad sector / lỗi vật lý ảnh hưởng recovery ra sao?
+HDD
+
+Nếu có bad sector:
+
+đọc có thể chậm
+
+treo
+
+lỗi file
+
+clone khó hơn
+
+Nếu đầu đọc/platter có vấn đề:
+
+quét sâu nhiều lần có thể làm tệ hơn
+
+SSD
+
+Nếu controller lỗi hoặc chip NAND lỗi:
+
+dữ liệu có thể gần như không truy cập được
+
+recovery mức người dùng rất hạn chế
+
+24. Một chuỗi suy nghĩ chuẩn khi đánh giá khả năng cứu dữ liệu
+
+Khi gặp ca mất dữ liệu, nên tự hỏi lần lượt:
+
+Đây là HDD hay SSD?
+
+Là delete, quick format, full format, hay secure erase?
+
+Sau đó có ghi thêm dữ liệu không?
+
+Ổ còn khỏe vật lý không?
+
+Metadata/file system còn gì không?
+
+Có thể recovery logic trước không?
+
+Có nên tạo image trước không?
+
+Nếu trả lời được 7 câu này, bạn đã đánh giá ca recovery bài bản hơn rất nhiều người mới.
+
+25. Một ví dụ hoàn chỉnh
+
+Giả sử bạn có USB HDD ngoài, chứa:
+
+500 ảnh
+
+20 file Word
+
+10 file PDF
+
+Bạn quick format nhầm.
+
+Điều thường xảy ra:
+
+file system mới được tạo
+
+tên file cũ và thư mục cũ không còn hiện
+
+dữ liệu sector cũ phần lớn vẫn còn nếu chưa ghi thêm
+
+Recovery tool có thể:
+
+quét metadata cũ còn sót
+
+quét signature JPG/PDF/DOCX
+
+phục hồi lại khá nhiều file
+
+Nhưng nếu sau quick format bạn chép thêm 30 GB phim vào đó:
+
+nhiều sector cũ bị ghi đè
+
+cơ hội giảm mạnh
+
+Đó là bản chất của recovery thực tế.
+
+26. Một ví dụ với SSD
+
+Bạn có SSD, xóa nhầm file video.
+
+Có thể xảy ra chuỗi:
+
+file system bỏ metadata
+
+hệ điều hành gửi TRIM
+
+SSD đánh dấu vùng logic không còn cần
+
+garbage collection dọn page cũ
+
+Khi bạn chạy tool recovery sau đó:
+
+metadata đã gone
+
+page cũ không còn ở trạng thái truy cập logic
+
+recovery gần như rất khó hoặc không thể theo cách thông thường
+
+Đây là lý do SSD luôn phải được nghĩ khác HDD.
+
+27. Tóm tắt sâu nhưng ngắn
+Delete
+
+Thường xóa đường chỉ tới dữ liệu trước, chưa chắc xóa dữ liệu vật lý ngay.
+
+Quick format
+
+Làm mới cấu trúc file system, nhưng thường chưa xóa sạch toàn bộ dữ liệu cũ.
+
+Full format
+
+Can thiệp sâu hơn, cơ hội recovery thấp hơn.
+
+Secure erase HDD
+
+Thường dựa trên ghi đè hoặc lệnh firmware để làm mất dữ liệu cũ.
+
+Secure erase SSD
+
+Phải dựa vào controller/firmware/sanitize/crypto erase, vì ghi đè từ host không đảm bảo chạm đúng cell cũ.
+
+Data recovery
+
+Hoặc dựa vào metadata còn sót, hoặc quét dữ liệu thô bằng file carving.
+
+28. Câu chốt dễ nhớ
+
+Delete thường làm file biến mất khỏi hệ điều hành.
+Format thường làm mất cấu trúc quản lý của cả volume.
+Secure erase mới là xóa theo hướng chống phục hồi.
+Recovery thành công hay không phụ thuộc vào: loại ổ, loại xóa, mức ghi đè, và tình trạng vật lý.
+
+Phần tiếp theo hợp lý nhất là mình gom toàn bộ thành cho bạn một bản đồ tư duy hoàn chỉnh về recovery, hoặc làm một bài lab thực hành từ đầu để bạn tự học rất chắc.

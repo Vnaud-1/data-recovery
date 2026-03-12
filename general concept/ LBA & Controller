@@ -1,0 +1,79 @@
+ LBA và Controller
+LBA là gì
+
+LBA là viết tắt của Logical Block Addressing.
+
+Đây là cách đánh địa chỉ các khối dữ liệu một cách logic.
+Thay vì hệ điều hành phải biết chính xác:
+
+track nào
+
+sector nào
+
+đầu từ nào
+
+thì nó chỉ cần nói:
+
+đọc block logic số 1000
+
+ghi block logic số 15000
+
+LBA giúp đơn giản hóa việc giao tiếp với ổ đĩa.
+
+Vì sao cần LBA
+
+Cấu trúc vật lý bên trong ổ đĩa rất phức tạp:
+
+HDD có nhiều mặt đĩa, track, sector
+
+SSD có page, block, chip NAND, bad block
+
+Hệ điều hành không cần biết hết chi tiết đó.
+Ổ đĩa tự lo việc ánh xạ từ địa chỉ logic sang vị trí vật lý thực.
+
+Controller là gì
+
+Controller là bộ điều khiển của ổ đĩa.
+
+Nó là phần rất quan trọng, hoạt động như “bộ não” của thiết bị lưu trữ.
+
+Với HDD
+
+Controller:
+
+nhận lệnh đọc/ghi từ máy tính
+
+điều khiển motor và đầu đọc/ghi
+
+xử lý cache
+
+sửa lỗi cơ bản bằng ECC
+
+ánh xạ bad sector
+
+Với SSD
+
+Controller còn quan trọng hơn nhiều. Nó:
+
+quản lý NAND flash
+
+dùng FTL để ánh xạ LBA sang page/block vật lý
+
+wear leveling
+
+garbage collection
+
+ECC
+
+TRIM
+
+quản lý block hỏng
+
+tối ưu tốc độ
+
+Có thể hiểu đơn giản:
+
+Hệ điều hành thấy địa chỉ logic
+
+Controller biến yêu cầu logic đó thành thao tác vật lý thật bên trong ổ
+

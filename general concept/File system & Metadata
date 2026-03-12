@@ -1,0 +1,331 @@
+2) File system là gì
+
+File system là cách hệ điều hành tổ chức và quản lý dữ liệu trên thiết bị lưu trữ.
+
+Ổ đĩa chỉ lưu các bit và khối dữ liệu.
+Chính file system biến chúng thành:
+
+file
+
+thư mục
+
+tên file
+
+quyền truy cập
+
+thời gian tạo, sửa
+
+vị trí dữ liệu nằm ở đâu
+
+Ví dụ các file system phổ biến:
+
+NTFS trên Windows
+
+FAT32
+
+exFAT
+
+ext4 trên Linux
+
+APFS trên macOS
+
+File system làm những việc gì
+
+Quản lý danh sách file và thư mục
+
+Theo dõi block hoặc cluster nào đang được dùng
+
+Ghi metadata của file
+
+Cho hệ điều hành biết dữ liệu file nằm ở đâu trên đĩa
+
+Hỗ trợ quyền truy cập, journal, phục hồi lỗi tùy loại
+
+2. File system làm những việc gì?
+
+Nó có mấy nhiệm vụ chính:
+
+a) Quản lý file và thư mục
+
+Ví dụ:
+
+tạo file
+
+xóa file
+
+đổi tên file
+
+tạo folder
+
+di chuyển file
+
+b) Quản lý vị trí dữ liệu
+
+File system ghi lại:
+
+file này nằm ở cluster nào
+
+file kia chiếm bao nhiêu vùng nhớ
+
+c) Lưu thông tin về file
+
+Ví dụ:
+
+tên file
+
+kích thước
+
+ngày tạo
+
+ngày sửa
+
+quyền truy cập
+
+d) Theo dõi vùng trống và vùng đang dùng
+
+Nó biết:
+
+chỗ nào trên ổ còn trống
+
+chỗ nào đã có file dùng
+
+3. Ví dụ để dễ hình dung
+
+Giả sử bạn có file:
+
+anhdep.jpg
+
+Khi file này được lưu, file system phải quản lý ít nhất 2 thứ:
+
+Một: nội dung file
+
+Đây là dữ liệu thật của ảnh.
+
+Hai: thông tin mô tả file
+
+Ví dụ:
+
+tên: anhdep.jpg
+
+dung lượng: 3 MB
+
+nằm ở các cluster số bao nhiêu
+
+tạo lúc nào
+
+Nếu chỉ còn nội dung mà mất phần quản lý, máy có thể không hiện đúng tên file hoặc không biết file nằm ở đâu.
+
+Vì sao file system quan trọng với phục hồi dữ liệu?
+
+Vì khi phục hồi dữ liệu, người ta thường hỏi:
+
+file system còn nguyên không
+
+bảng quản lý file còn không
+
+tên file còn không
+
+vị trí các cluster còn được ghi lại không
+
+Nếu file system còn khá nguyên, việc khôi phục dễ hơn.
+Nếu file system hỏng nặng, phần mềm recovery phải quét sâu hơn.
+
+
+Metadata là “dữ liệu về dữ liệu”.
+
+Nói đơn giản:
+
+nội dung file là dữ liệu
+
+thông tin mô tả file là metadata
+
+Ví dụ
+
+Với file baitap.docx
+
+Nội dung dữ liệu là:
+
+chữ bạn gõ trong tài liệu
+
+ảnh chèn vào
+
+bảng biểu
+
+Metadata có thể là:
+
+tên file: baitap.docx
+
+kích thước file
+
+ngày tạo
+
+ngày sửa gần nhất
+
+quyền đọc/ghi
+
+file nằm ở đâu trên ổ
+
+chủ sở hữu file
+
+7. Ví dụ rất dễ nhớ
+
+Một cuốn sách:
+
+nội dung sách = dữ liệu
+
+bìa sách, tên sách, tác giả, mã số thư viện, vị trí trên kệ = metadata
+
+Với file trong máy cũng vậy.
+
+8. Metadata thường chứa những gì?
+
+Tùy file system, nhưng thường có:
+
+tên file
+
+phần mở rộng file
+
+kích thước
+
+thời gian tạo
+
+thời gian sửa
+
+thời gian truy cập
+
+vị trí dữ liệu trên ổ
+
+quyền truy cập
+
+thuộc tính file
+
+Ví dụ thuộc tính file có thể là:
+
+read-only
+
+hidden
+
+system
+
+archive
+
+9. Metadata quan trọng thế nào trong recovery?
+
+Rất quan trọng.
+
+Vì nếu metadata còn, phần mềm recovery có thể biết:
+
+tên file gốc
+
+file thuộc thư mục nào
+
+dung lượng bao nhiêu
+
+dữ liệu nằm ở cluster nào
+
+Nhờ đó khôi phục thường:
+
+đúng tên hơn
+
+đúng cấu trúc thư mục hơn
+
+ít lỗi hơn
+
+10. Nếu metadata mất thì sao?
+
+Khi metadata mất hoặc hỏng:
+
+hệ điều hành có thể không thấy file nữa
+
+tên file gốc có thể mất
+
+cấu trúc thư mục có thể mất
+
+Nhưng nội dung file đôi khi vẫn còn trên ổ.
+
+Lúc đó phần mềm recovery có thể dùng cách khác, gọi gần đúng là:
+
+quét dữ liệu thô
+
+tìm dấu hiệu đầu file
+
+dựng lại file
+
+Kiểu này thường cứu được nội dung, nhưng có thể:
+
+mất tên file
+
+mất ngày tạo
+
+mất thư mục gốc
+
+11. Liên hệ giữa file system và metadata
+
+Hai cái này gắn chặt với nhau.
+
+File system là cả hệ thống tổ chức
+
+Metadata là thông tin mô tả từng file trong hệ thống đó
+
+Hiểu dễ:
+
+file system = sổ quản lý cả thư viện
+
+metadata = thông tin của từng cuốn sách trong sổ đó
+
+12. Khi xóa file thì chuyện gì xảy ra với metadata?
+
+Trong nhiều trường hợp, khi bạn xóa file:
+
+metadata bị đánh dấu là đã xóa, hoặc bị gỡ khỏi danh sách hoạt động
+
+vùng dữ liệu thật được đánh dấu là có thể dùng lại
+
+Điều này cực quan trọng vì:
+file có thể “mất khỏi mắt bạn”, nhưng dữ liệu thật chưa chắc mất ngay.
+
+Nên recovery mới có cơ hội.
+
+13. Một ví dụ thực tế
+
+Bạn có file:
+
+video.mp4 dung lượng 100 MB
+
+File system có thể quản lý như sau:
+
+tên file: video.mp4
+
+kích thước: 100 MB
+
+nằm ở cluster 200 đến 450, cộng thêm vài cluster rải rác
+
+ngày tạo: 08/03/2026
+
+quyền: cho phép đọc/ghi
+
+Toàn bộ phần mô tả này là metadata.
+Còn 100 MB nội dung video là dữ liệu thật.
+
+Nếu metadata hỏng:
+
+bạn có thể mất tên video.mp4
+
+nhưng dữ liệu video có thể vẫn còn đâu đó trên ổ
+
+14. Tóm tắt cực ngắn
+File system
+
+Là hệ thống giúp ổ đĩa được tổ chức thành:
+
+file
+
+thư mục
+
+tên
+
+vị trí
+
+quyền
+
+vùng trống/vùng đã dùng

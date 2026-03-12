@@ -1,0 +1,338 @@
+Đây là 3 khái niệm rất quan trọng, nhất là với SSD, nhưng ECC cũng liên quan tới HDD.
+
+1. ECC là gì?
+
+ECC là viết tắt của Error Correcting Code
+Tức là: mã sửa lỗi.
+
+Ý tưởng rất đơn giản
+
+Khi dữ liệu được lưu trên ổ đĩa, đôi lúc có thể xảy ra lỗi:
+
+đọc sai 1 vài bit
+
+nhiễu tín hiệu
+
+cell nhớ yếu dần
+
+sector/block có vấn đề
+
+ECC được thêm vào để:
+
+phát hiện lỗi
+
+sửa một số lỗi bit
+
+giúp dữ liệu đọc ra vẫn đúng
+
+2. Vì sao cần ECC?
+
+Vì lưu trữ không hoàn hảo tuyệt đối.
+
+Với HDD
+
+Có thể có:
+
+nhiễu từ
+
+lỗi bề mặt đĩa
+
+đọc tín hiệu không sạch
+
+sector xuống cấp
+
+Với SSD
+
+Còn cần ECC hơn nữa vì:
+
+cell NAND bị hao mòn theo số lần ghi/xóa
+
+điện tích có thể rò dần
+
+phân biệt mức điện áp khó hơn, nhất là TLC/QLC
+
+tuổi thọ tăng thì lỗi bit dễ nhiều hơn
+
+Nói ngắn:
+không có ECC thì dữ liệu sẽ sai nhiều hơn bạn tưởng.
+
+3. ECC hoạt động kiểu gì?
+
+Bạn chưa cần đi quá sâu toán học. Chỉ cần hiểu:
+
+Khi ghi dữ liệu, controller không chỉ ghi dữ liệu gốc mà còn ghi thêm thông tin kiểm tra/sửa lỗi.
+
+Khi đọc lại:
+
+controller kiểm tra dữ liệu
+
+nếu phát hiện vài bit sai trong giới hạn
+
+nó tự sửa lại trước khi trả cho hệ điều hành
+
+Ví dụ dễ hiểu
+
+Giống như bạn gửi một câu kèm theo mã kiểm tra.
+Nếu bên nhận thấy vài ký tự bị lệch nhẹ, họ có thể tự đoán và sửa đúng lại.
+
+4. Nếu lỗi quá nặng thì sao?
+
+ECC chỉ sửa được trong một giới hạn nhất định.
+
+Nếu lỗi vượt ngưỡng:
+
+dữ liệu có thể không đọc được
+
+file bị lỗi
+
+ổ báo bad sector hoặc block lỗi
+
+recovery khó hơn
+
+Vậy nên ECC rất hữu ích, nhưng không phải phép màu.
+
+5. Wear leveling là gì?
+
+Wear leveling là kỹ thuật dàn đều số lần ghi/xóa trên các block của SSD.
+
+Vì sao cần?
+
+NAND flash trong SSD có tuổi thọ hữu hạn.
+Mỗi block chỉ chịu được một số lần:
+
+ghi
+
+xóa
+
+ghi lại
+
+Nếu cứ dùng mãi một chỗ, chỗ đó sẽ mòn và hỏng sớm hơn các chỗ khác.
+
+Nên controller phải cố gắng:
+
+không để một vài block bị dùng quá nhiều
+
+phân bổ việc ghi ra nhiều block khác nhau
+
+Đó là wear leveling.
+
+6. Hiểu wear leveling bằng ví dụ
+
+Hãy tưởng tượng bạn có 100 quyển sổ để ghi chép.
+
+Không có wear leveling
+
+Bạn chỉ dùng 5 quyển đầu tiên.
+5 quyển đó sẽ nhanh hỏng, còn 95 quyển kia gần như mới.
+
+Có wear leveling
+
+Bạn phân đều việc ghi ra nhiều quyển.
+Tất cả cùng cũ dần chậm hơn và ổn định hơn.
+
+SSD cũng như vậy.
+
+7. Wear leveling làm gì với recovery?
+
+Wear leveling khiến dữ liệu logic không ở yên một chỗ vật lý.
+
+Điều này có nghĩa:
+
+cùng một LBA hôm nay có thể nằm ở block này
+
+mai sau ghi lại có thể nằm ở block khác
+
+Điều đó tốt cho độ bền, nhưng làm recovery khó hơn, vì:
+
+vị trí vật lý không cố định như HDD
+
+dữ liệu cũ có thể bị bỏ rải rác
+
+controller che gần hết cấu trúc bên trong
+
+8. Write amplification là gì?
+
+Write amplification là hiện tượng:
+
+lượng dữ liệu SSD phải ghi thật bên trong nhiều hơn lượng dữ liệu mà hệ điều hành yêu cầu ghi.
+
+Ví dụ đơn giản
+
+Bạn chỉ sửa 4 KB dữ liệu.
+
+Nhưng SSD có thể phải:
+
+đọc dữ liệu cũ
+
+chuyển các page còn hợp lệ sang chỗ khác
+
+xóa cả block
+
+ghi lại nhiều page
+
+Kết quả:
+
+bạn yêu cầu ghi 4 KB
+
+nhưng bên trong SSD có thể phải ghi 16 KB, 32 KB hoặc hơn
+
+Đó là write amplification.
+
+9. Vì sao write amplification xảy ra?
+
+Do bản chất của NAND flash:
+
+ghi theo page
+
+xóa theo block
+
+không thuận tiện để sửa trực tiếp tại đúng chỗ cũ
+
+Nên chỉ một thay đổi nhỏ cũng có thể kéo theo nhiều thao tác lớn hơn ở bên trong.
+
+10. Write amplification gây hại gì?
+
+Nó có 2 tác động lớn:
+
+1. Giảm hiệu năng
+
+Vì SSD phải làm nhiều việc hơn bạn tưởng.
+
+2. Giảm tuổi thọ
+
+Vì ghi nội bộ nhiều hơn đồng nghĩa:
+
+block bị dùng nhanh hơn
+
+hao mòn tăng nhanh hơn
+
+Nói ngắn:
+write amplification càng cao thì SSD càng mệt.
+
+11. Mối liên hệ giữa 3 khái niệm này
+
+Ba cái này liên quan rất chặt với nhau:
+
+ECC
+
+Giúp dữ liệu vẫn đọc đúng dù có lỗi bit nhỏ.
+
+Wear leveling
+
+Giúp các block không bị mòn lệch quá mức.
+
+Write amplification
+
+Là “cái giá” SSD thường phải trả do cách ghi/xóa của NAND.
+
+Controller tốt sẽ cố:
+
+ECC mạnh
+
+wear leveling thông minh
+
+giảm write amplification tối đa
+
+12. Ví dụ một vòng đời ghi dữ liệu trên SSD
+
+Giả sử bạn sửa một file nhỏ nhiều lần.
+
+Nếu nhìn từ hệ điều hành
+
+Chỉ thấy:
+
+lưu file
+
+lưu lại
+
+lưu tiếp
+
+Nếu nhìn từ SSD
+
+Controller có thể phải:
+
+ghi dữ liệu sang page mới
+
+cập nhật FTL
+
+đánh dấu page cũ invalid
+
+dàn đều block để khỏi mòn lệch
+
+chạy ECC khi đọc/ghi
+
+gom rác sau một thời gian
+
+ghi nhiều hơn dữ liệu bạn tưởng
+
+Từ đây bạn thấy:
+
+wear leveling là để bền
+
+ECC là để đúng
+
+write amplification là hậu quả phải quản lý
+
+13. Liên hệ với phục hồi dữ liệu
+ECC
+
+Có lợi cho recovery vì:
+
+dữ liệu đọc ra ổn định hơn
+
+một số lỗi bit nhỏ được sửa ngay
+
+Nhưng nếu lỗi quá lớn, ECC không cứu nổi.
+
+Wear leveling
+
+Làm recovery khó hơn vì dữ liệu không nằm cố định.
+
+Write amplification
+
+Không trực tiếp là kỹ thuật xóa dữ liệu, nhưng nó cho thấy SSD bên trong làm việc phức tạp hơn rất nhiều so với cái bạn nhìn thấy.
+
+Điều này giải thích vì sao:
+
+SSD nhanh
+
+nhưng recovery sau xóa thường khó hơn HDD
+
+14. Một ví dụ siêu dễ nhớ
+
+Hãy tưởng tượng SSD là một kho hàng:
+
+ECC
+
+Là nhân viên kiểm tra lỗi nhãn, thấy sai nhẹ thì sửa lại.
+
+Wear leveling
+
+Là quản lý chia đều việc sử dụng các kệ để không kệ nào xuống cấp quá nhanh.
+
+Write amplification
+
+Là việc chỉ cần đổi 1 món hàng nhỏ nhưng cả kho phải dời nhiều thùng khác đi kèm.
+
+15. Câu chốt để nhớ
+
+ECC giúp dữ liệu đúng hơn.
+Wear leveling giúp SSD bền hơn.
+Write amplification là lượng ghi thực tế lớn hơn lượng ghi yêu cầu.
+
+16. Tóm tắt cực ngắn
+ECC
+
+Mã phát hiện và sửa lỗi bit
+
+Wear leveling
+
+Dàn đều số lần ghi/xóa trên các block SSD
+
+Write amplification
+
+SSD phải ghi nội bộ nhiều hơn lượng dữ liệu host yêu cầu
+
+17. Nối sang bài sau
+
+Đến đây bạn đã có gần đủ nền để hiểu bài tiếp theo là:

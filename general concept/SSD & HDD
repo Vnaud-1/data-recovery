@@ -1,0 +1,675 @@
+HDD: track, sector, seek time, fragmentation.
+
+Đây là phần giúp bạn hiểu vì sao HDD chậm hơn SSD, và cũng rất quan trọng trong phục hồi dữ liệu.
+
+1. HDD là gì?
+
+HDD là ổ cứng cơ học.
+
+Bên trong có:
+
+các đĩa tròn quay rất nhanh
+
+đầu đọc/ghi di chuyển qua lại
+
+mạch điều khiển để đọc và ghi dữ liệu
+
+Dữ liệu trên HDD được lưu bằng từ tính.
+
+2. Track là gì?
+
+Track là các vòng tròn đồng tâm trên bề mặt đĩa.
+
+Bạn hãy tưởng tượng mặt đĩa giống như một cái CD có rất nhiều vòng tròn.
+Mỗi vòng đó là một track.
+
+Dữ liệu được ghi dọc theo các track này.
+
+Hình dung đơn giản
+
+mặt đĩa = mặt sân tròn
+
+track = các vòng tròn chạy quanh tâm
+
+3. Sector là gì trên HDD?
+
+Mỗi track lại được chia nhỏ thành nhiều sector.
+
+Nếu track là một vòng tròn, thì sector là một miếng nhỏ của vòng tròn đó.
+
+Nói dễ hiểu:
+
+track = đường tròn
+
+sector = lát cắt nhỏ trên đường tròn đó
+
+Sector là nơi chứa dữ liệu ở mức thấp.
+
+Kích thước thường gặp:
+
+512 byte
+
+4096 byte
+
+4. Dữ liệu nằm trên HDD như thế nào?
+
+Một file không nhất thiết nằm ở một chỗ duy nhất.
+Nó có thể được lưu ở:
+
+nhiều sector liên tiếp
+
+hoặc nhiều sector rải rác
+
+File system sẽ ghi lại:
+
+file đó nằm ở những vùng nào
+
+Còn controller sẽ lo:
+
+đọc đúng các sector đó trên đĩa thật
+
+5. Đầu đọc/ghi làm gì?
+
+HDD có một đầu đọc/ghi rất nhỏ.
+
+Nó làm 2 việc:
+
+ghi: thay đổi trạng thái từ tính trên bề mặt đĩa
+
+đọc: cảm nhận trạng thái từ tính đã được ghi
+
+Điểm quan trọng:
+đầu đọc phải đến đúng track, rồi chờ đúng sector quay tới.
+
+Đây chính là nguyên nhân làm HDD có độ trễ cơ học.
+
+6. Seek time là gì?
+
+Seek time là thời gian đầu đọc/ghi di chuyển đến đúng track cần truy cập.
+
+Ví dụ:
+
+dữ liệu đang ở track ngoài
+
+giờ cần đọc dữ liệu ở track trong
+
+thì cánh tay đầu đọc phải di chuyển vào trong.
+Thời gian di chuyển đó là seek time.
+
+Hiểu ngắn
+
+Seek time = thời gian “đi đến đúng vòng tròn”.
+
+7. Rotational latency là gì?
+
+Ngay cả khi đầu đọc đã tới đúng track rồi, vẫn chưa đọc được ngay.
+
+Nó còn phải chờ cho sector cần đọc quay đến đúng vị trí dưới đầu đọc.
+
+Thời gian chờ đó gọi là rotational latency.
+
+Hiểu ngắn
+
+seek time = đi đến đúng đường
+
+rotational latency = chờ đúng điểm trên đường chạy đến trước mặt
+
+8. Vì sao HDD chậm hơn SSD?
+
+Chủ yếu vì HDD có chuyển động cơ học:
+
+đầu đọc phải chạy tới đúng track
+
+đĩa phải quay tới đúng sector
+
+sau đó mới đọc/ghi được
+
+SSD không có các bước cơ học này, nên nhanh hơn rất nhiều, nhất là khi truy cập ngẫu nhiên.
+
+9. Fragmentation là gì?
+
+Fragmentation là hiện tượng một file bị chia thành nhiều mảnh nằm rải rác ở nhiều nơi khác nhau trên ổ.
+
+Ví dụ:
+
+file ban đầu lưu liền mạch
+
+sau nhiều lần xóa, thêm, sửa
+
+vùng trống trên ổ bị lẻ tẻ
+
+file mới phải nằm thành nhiều đoạn
+
+Kết quả:
+một file có thể nằm ở:
+
+track này một ít
+
+track kia một ít
+
+sector khác một ít
+
+10. Fragmentation ảnh hưởng HDD như thế nào?
+
+Ảnh hưởng khá mạnh.
+
+Vì nếu file nằm rải rác:
+
+đầu đọc phải nhảy nhiều nơi
+
+seek time tăng
+
+thời gian chờ quay tăng
+
+đọc file chậm hơn
+
+Nên HDD rất ghét fragmentation.
+
+11. Ví dụ rất dễ hiểu về fragmentation
+
+Giả sử bạn có một cuốn sách 100 trang.
+
+Trường hợp không phân mảnh
+
+100 trang nằm liền nhau trên một kệ.
+Bạn lấy rất nhanh.
+
+Trường hợp phân mảnh
+
+trang 1–20 ở kệ A
+
+trang 21–40 ở kệ C
+
+trang 41–60 ở kệ F
+
+trang 61–100 ở kệ B
+
+Bạn phải chạy qua nhiều kệ để gom đủ cuốn sách.
+Đó chính là fragmentation trên HDD.
+
+12. Vì sao fragmentation xảy ra?
+
+Do quá trình sử dụng bình thường:
+
+tạo file mới
+
+xóa file cũ
+
+sửa file
+
+tăng kích thước file
+
+chép/xóa liên tục
+
+Các khoảng trống còn lại trên đĩa thường không đẹp và liền mạch, nên file mới phải “chen” vào nhiều chỗ.
+
+13. Fragmentation có ảnh hưởng tới recovery không?
+
+Có.
+
+Trong phục hồi dữ liệu, fragmentation làm một số kỹ thuật khó hơn, nhất là file carving.
+
+Vì:
+
+file không nằm liền một dải
+
+công cụ recovery có thể tìm được phần đầu file
+
+nhưng không chắc ghép đúng các phần sau
+
+Kết quả:
+
+file cứu được nhưng lỗi
+
+mở không đủ nội dung
+
+mất một phần dữ liệu
+
+File càng lớn càng dễ gặp chuyện này hơn.
+
+14. HDD đọc file liền mạch và file phân mảnh khác nhau thế nào?
+File liền mạch
+
+ít phải seek
+
+đọc nhanh
+
+recovery dễ hơn
+
+File phân mảnh
+
+nhiều seek
+
+đọc chậm hơn
+
+recovery khó hơn, nhất là khi metadata đã mất
+
+15. Track, sector, seek time, fragmentation liên hệ với nhau ra sao?
+
+Bạn có thể nhớ theo chuỗi này:
+
+dữ liệu nằm trên sector
+
+các sector thuộc các track
+
+đầu đọc phải di chuyển tới đúng track
+
+thời gian di chuyển đó là seek time
+
+nếu file nằm rải rác ở nhiều nơi, gọi là fragmentation
+
+fragmentation làm đầu đọc phải seek nhiều hơn
+
+16. Liên hệ với LBA và controller
+
+Hệ điều hành không trực tiếp nói:
+
+tới track nào
+
+sector nào
+
+Nó chỉ yêu cầu:
+
+đọc LBA này
+
+Controller HDD sẽ tự:
+
+ánh xạ LBA sang vị trí thật
+
+đưa đầu đọc tới đúng track
+
+chờ đúng sector
+
+đọc dữ liệu
+
+Nên:
+
+LBA là địa chỉ logic
+
+track/sector là cấu trúc vật lý
+
+controller là bộ xử lý trung gian
+
+17. Tóm tắt cực ngắn
+Track
+
+Vòng tròn dữ liệu trên mặt đĩa
+
+Sector
+
+Miếng nhỏ của track, chứa dữ liệu
+
+Seek time
+
+Thời gian đầu đọc di chuyển tới đúng track
+
+Fragmentation
+
+File bị chia thành nhiều mảnh nằm rải rác trên đĩa
+
+18. Câu nhớ nhanh
+
+Track là vòng.
+Sector là lát của vòng.
+Seek time là thời gian đầu đọc chạy đến đúng vòng.
+Fragmentation là file bị vỡ thành nhiều mảnh nằm nhiều chỗ.
+
+Bài tiếp theo hợp lý nhất là SSD: page, block, FTL, TRIM, vì nó là phiên bản “khác hoàn toàn” so với HDD.
+
+ok
+Thought for a couple of seconds
+
+Tiếp theo là SSD: page, block, FTL, TRIM.
+
+Đây là phần rất quan trọng, vì SSD hoạt động khác HDD gần như hoàn toàn.
+
+1. SSD là gì?
+
+SSD là ổ lưu trữ dùng chip nhớ NAND flash, không có đĩa quay và đầu đọc cơ học như HDD.
+
+Vì vậy SSD:
+
+truy cập nhanh hơn
+
+đọc ngẫu nhiên tốt hơn
+
+ít bị ảnh hưởng bởi rung lắc
+
+nhưng bên trong lại có logic quản lý phức tạp hơn HDD
+
+2. SSD lưu dữ liệu kiểu gì?
+
+SSD lưu dữ liệu trong các cell nhớ bên trong chip NAND.
+
+Nói đơn giản:
+
+HDD lưu bằng từ tính
+
+SSD lưu bằng điện tích
+
+Nhưng điều quan trọng nhất với người học recovery không phải là cấu tạo transistor, mà là cách SSD tổ chức dữ liệu:
+
+page
+
+block
+
+FTL
+
+TRIM
+
+3. Page là gì?
+
+Page là đơn vị nhỏ mà SSD thường dùng để đọc và ghi dữ liệu.
+
+Bạn có thể hiểu page gần giống như “khối nhỏ để chứa dữ liệu” trong NAND.
+
+Kích thước page thường gặp có thể là:
+
+4 KB
+
+8 KB
+
+16 KB
+
+Tùy loại chip.
+
+Ý chính
+
+Khi SSD ghi dữ liệu, nó thường ghi theo page.
+
+4. Block là gì?
+
+Block là một nhóm gồm nhiều page.
+
+Điểm rất quan trọng:
+
+SSD thường đọc/ghi theo page
+
+nhưng xóa theo block
+
+Đây là khác biệt lớn nhất so với cách người mới thường tưởng tượng.
+
+Nghĩa là sao?
+
+Bạn có thể muốn sửa một ít dữ liệu rất nhỏ, nhưng SSD không thể cứ xóa đúng một chỗ nhỏ đó dễ dàng. Nó thường phải xử lý ở mức cả block.
+
+5. Vì sao page và block quan trọng?
+
+Vì đây là gốc rễ của việc SSD phải có nhiều kỹ thuật như:
+
+FTL
+
+garbage collection
+
+wear leveling
+
+write amplification
+
+Nếu bạn nhớ được đúng một ý, hãy nhớ ý này:
+
+SSD ghi linh hoạt theo page, nhưng xóa theo block.
+
+6. SSD ghi dữ liệu thế nào?
+
+Giả sử hệ điều hành muốn ghi dữ liệu mới.
+
+SSD thường không sửa trực tiếp dữ liệu cũ tại đúng chỗ cũ như bạn dễ hình dung. Thay vào đó, nó thường:
+
+tìm một page trống
+
+ghi dữ liệu mới vào page đó
+
+đánh dấu page cũ là không còn hợp lệ nữa
+
+Tức là SSD hay dùng kiểu:
+ghi chỗ mới, bỏ chỗ cũ
+
+Điều này rất quan trọng khi học recovery.
+
+7. Vì sao SSD không thích ghi đè trực tiếp?
+
+Vì NAND flash có giới hạn vật lý:
+
+ghi thì làm được theo page
+
+nhưng muốn xóa để ghi lại thì thường phải xóa cả block
+
+Nên thay vì ghi đè trực tiếp, controller thường chọn cách:
+
+ghi nội dung mới vào page khác
+
+cập nhật ánh xạ
+
+dọn page cũ sau
+
+8. FTL là gì?
+
+FTL là viết tắt của Flash Translation Layer.
+
+Đây là lớp ánh xạ giữa:
+
+địa chỉ logic mà hệ điều hành nhìn thấy
+
+và vị trí vật lý thật trong chip NAND
+
+Hiểu rất dễ
+
+Hệ điều hành nói:
+
+ghi vào LBA 1000
+
+Nhưng LBA 1000 không phải lúc nào cũng nằm ở cùng một chỗ vật lý trong SSD.
+
+FTL sẽ quyết định:
+
+hôm nay LBA 1000 nằm ở page vật lý A
+
+lần sau cập nhật, LBA 1000 có thể chuyển sang page vật lý B
+
+Vậy:
+
+máy tính thấy vẫn là cùng một địa chỉ logic
+
+nhưng dữ liệu thật bên trong có thể đã chuyển chỗ
+
+9. FTL quan trọng thế nào?
+
+FTL là một trong những lý do SSD nhanh và bền hơn theo cách “thông minh”.
+
+Nó giúp:
+
+ánh xạ LBA sang page thật
+
+tránh dùng mãi một vùng
+
+quản lý block hỏng
+
+hỗ trợ wear leveling
+
+hỗ trợ garbage collection
+
+Nhưng nó cũng làm recovery khó hơn, vì:
+
+vị trí vật lý thật không lộ ra cho hệ điều hành
+
+dữ liệu bên trong thay đổi vị trí liên tục
+
+10. Ví dụ dễ hiểu về FTL
+
+Hãy tưởng tượng một kho hàng.
+
+Bạn chỉ biết mã đơn hàng là:
+
+ngăn logic số 25
+
+Nhưng người quản lý kho thấy:
+
+hôm qua món này ở kệ A
+
+hôm nay chuyển sang kệ C
+
+sổ quản lý nội bộ đã cập nhật rồi
+
+Bạn không biết chuyện đó.
+Bạn chỉ luôn gọi “ngăn 25”.
+
+Đó gần giống FTL.
+
+11. TRIM là gì?
+
+Khi bạn xóa file trên hệ điều hành, hệ điều hành biết:
+
+những LBA nào không còn cần dùng nữa
+
+Nhưng SSD không tự hiểu ngay trừ khi được báo.
+
+Lệnh TRIM chính là cách hệ điều hành nói với SSD rằng:
+
+“Những vùng logic này không còn chứa dữ liệu hữu ích nữa.”
+
+12. Tại sao TRIM quan trọng?
+
+Vì nếu không có TRIM, SSD có thể tưởng dữ liệu cũ vẫn còn cần, và phải giữ hoặc di chuyển chúng trong lúc dọn dẹp.
+
+Nếu có TRIM:
+
+SSD biết page nào có thể bỏ
+
+garbage collection hiệu quả hơn
+
+tốc độ ghi giữ ổn định hơn
+
+giảm ghi thừa
+
+13. TRIM ảnh hưởng đến recovery thế nào?
+
+Rất nhiều.
+
+Trên HDD, xóa file thường chỉ làm file “mất khỏi danh sách”, còn dữ liệu thường vẫn nằm đó cho tới khi bị ghi đè.
+
+Nhưng trên SSD, khi TRIM được gửi:
+
+SSD biết vùng đó không còn cần
+
+sau một thời gian, dữ liệu có thể bị dọn khỏi vùng có thể truy cập
+
+Vì vậy:
+SSD thường khó phục hồi dữ liệu đã xóa hơn HDD.
+14. Garbage collection là gì?
+
+Bạn sẽ nghe khái niệm này rất nhiều khi học SSD.
+
+Sau nhiều lần ghi kiểu “ghi chỗ mới, bỏ chỗ cũ”, SSD sẽ có nhiều page:
+
+còn dùng
+
+không còn dùng
+
+nằm lẫn với nhau trong cùng block
+
+Để tái sử dụng block, SSD phải:
+
+chép các page còn hợp lệ sang nơi khác
+
+xóa cả block
+
+biến block đó thành block trống
+
+Đó gọi là garbage collection.
+
+Bạn chưa cần đào quá sâu ngay, chỉ cần biết:
+
+TRIM giúp garbage collection làm việc tốt hơn
+
+garbage collection là một lý do dữ liệu xóa trên SSD khó cứu hơn
+
+15. SSD khác HDD ở điểm mấu chốt nào?
+HDD
+
+dữ liệu thường ở đúng sector đó cho tới khi bị ghi đè
+
+xóa file thường chưa làm dữ liệu biến mất ngay
+
+SSD
+
+dữ liệu logic có thể liên tục đổi vị trí vật lý
+
+page cũ bị đánh dấu bỏ
+
+TRIM + garbage collection có thể dọn nhanh dữ liệu đã xóa
+
+Đó là lý do khi học recovery, luôn phải tách riêng HDD và SSD.
+
+16. Page, block, FTL, TRIM liên hệ với nhau thế nào?
+
+Bạn có thể nhớ theo chuỗi này:
+
+dữ liệu được ghi vào page
+
+nhiều page tạo thành block
+
+hệ điều hành truy cập bằng địa chỉ logic
+
+FTL ánh xạ logic sang page/block vật lý
+
+khi file bị xóa, hệ điều hành gửi TRIM
+
+SSD biết vùng nào có thể bỏ
+
+sau đó dọn dẹp qua garbage collection
+
+17. Ví dụ một file bị xóa trên SSD
+
+Giả sử bạn có file ảnh nằm ở các LBA nào đó.
+
+Khi xóa file:
+
+file system bỏ metadata
+
+hệ điều hành đánh dấu các vùng đó là không còn dùng
+
+gửi TRIM tới SSD
+
+SSD đánh dấu các page liên quan là có thể loại bỏ
+
+khi garbage collection chạy, các page này có thể bị dọn
+
+Kết quả:
+
+file biến mất khỏi hệ điều hành
+
+và dữ liệu thật cũng có thể sớm không còn truy cập được nữa
+
+18. Điều cần nhớ nhất cho recovery
+
+Nếu học phục hồi dữ liệu, bạn nên nhớ 3 câu này:
+
+Một: SSD không làm việc trực tiếp đơn giản như HDD.
+Hai: FTL làm địa chỉ logic và vị trí vật lý khác nhau.
+Ba: TRIM là lý do rất lớn khiến dữ liệu đã xóa trên SSD khó cứu hơn.
+
+19. Tóm tắt cực ngắn
+Page
+
+Đơn vị nhỏ SSD thường dùng để đọc/ghi
+
+Block
+
+Nhóm nhiều page, thường là đơn vị xóa
+
+FTL
+
+Lớp ánh xạ địa chỉ logic sang vị trí vật lý trong SSD
+
+TRIM
+
+Lệnh báo cho SSD biết vùng nào không còn dữ liệu hữu ích
+
+20. Câu nhớ nhanh
+
+Page để ghi.
+Block để xóa.
+FTL để ánh xạ.
+TRIM để báo bỏ.
+
+Bài tiếp theo rất hợp lý là ECC, wear leveling, write amplification, vì nó nối thẳng với cách SSD duy trì độ bền và hiệu năng.

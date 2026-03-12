@@ -1,0 +1,364 @@
+Mất dữ liệu thực ra là mất cái gì?
+
+Thứ tự là:
+
+delete
+
+quick format / full format
+
+overwrite
+
+fragmentation
+
+file carving
+
+6. Delete là gì?
+
+Đây là nền tảng quan trọng nhất của recovery.
+
+Hiểu sai phổ biến
+
+Nhiều người nghĩ khi bấm Delete thì máy sẽ:
+
+đi tới từng vùng dữ liệu của file
+
+xóa sạch toàn bộ nội dung ngay
+
+Thường không phải vậy.
+
+Thực tế thường xảy ra
+
+Khi xóa file, file system thường làm mấy việc như:
+
+đánh dấu file là đã xóa trong metadata
+
+giải phóng các cluster để hệ thống có thể dùng lại sau này
+
+nhưng dữ liệu thật trong data area chưa chắc bị xóa ngay
+
+Kết quả
+
+bạn không còn thấy file trong Explorer
+
+nhưng nội dung thật có thể vẫn còn trên ổ
+
+nên recovery vẫn có cơ hội
+
+6.1 Vì sao recovery sau khi xóa có thể thành công?
+
+Vì có hai thứ có thể còn:
+
+Trường hợp A: metadata còn nhiều
+
+Tool recovery có thể thấy:
+
+tên file cũ
+
+kích thước
+
+cluster đầu tiên
+
+thậm chí cả cluster chain
+
+Thì recovery khá dễ.
+
+Trường hợp B: metadata mất, data còn
+
+Tool vẫn có thể quét vùng dữ liệu để tìm dấu hiệu file.
+
+Đây là cơ sở của file carving.
+
+6.2 Delete thường nguy hiểm ở chỗ nào?
+
+Delete tự nó chưa phải thứ phá mạnh nhất. Cái nguy hiểm là:
+
+sau khi xóa, bạn tiếp tục dùng ổ
+
+chép thêm file mới
+
+hệ thống dùng lại đúng cluster cũ
+
+Lúc đó mới thành overwrite.
+
+7. Quick format và full format
+
+Nhiều người nghĩ format là “chết sạch luôn”. Không hẳn.
+
+7.1 Quick format là gì?
+
+Quick format thường:
+
+tạo lại cấu trúc file system chính
+
+ghi metadata mới
+
+đánh dấu không gian là trống
+
+nhưng không nhất thiết ghi đè toàn bộ vùng data ngay
+
+Nghĩa là gì?
+
+Sau quick format:
+
+file cũ không còn hiển thị
+
+metadata cũ bị phá mạnh
+
+nhưng dữ liệu thật có thể vẫn còn nhiều
+
+Nên recovery vẫn có thể được, nhất là bằng quét sâu hoặc carving.
+
+7.2 Full format là gì?
+
+Full format thường mạnh hơn quick format.
+
+Tùy hệ điều hành/công cụ, nó có thể:
+
+quét lỗi
+
+ghi đè rộng hơn
+
+làm khả năng recovery giảm đáng kể
+
+Bạn chưa cần nhớ chi tiết khác nhau giữa từng phiên bản Windows lúc này. Chỉ cần nhớ:
+
+full format thường nguy hiểm cho recovery hơn quick format.
+
+7.3 Recovery sau format phụ thuộc vào gì?
+
+Chủ yếu phụ thuộc vào:
+
+là quick hay full
+
+format sang file system nào
+
+có ghi thêm dữ liệu sau format chưa
+
+thiết bị là HDD hay USB/flash
+
+có cơ chế controller/FTL ảnh hưởng không
+
+8. Overwrite là gì?
+
+Đây là khái niệm cực quan trọng.
+
+Overwrite = dữ liệu mới được ghi đè lên vùng từng chứa dữ liệu cũ.
+
+Ví dụ
+
+File A cũ nằm ở:
+
+cluster 100
+
+101
+
+102
+
+103
+
+Bạn xóa file A.
+
+Sau đó chép file B mới. Hệ thống dùng lại:
+
+cluster 100
+
+101
+
+Thì nội dung cũ ở 100, 101 đã bị ghi đè.
+
+Hậu quả
+
+file A có thể hỏng hoàn toàn
+
+hoặc chỉ còn cứu được một phần
+
+hoặc mất hẳn
+
+8.1 Vì sao overwrite đáng sợ nhất?
+
+Vì delete hay quick format thường mới đụng nhiều đến metadata trước.
+Còn overwrite đụng thẳng vào nội dung thật của file.
+
+Nói dễ nhớ:
+
+xóa file = xé nhãn và cập nhật sổ kho
+
+overwrite = đổ hàng mới lên đúng chỗ hàng cũ
+
+8.2 Một nguyên tắc rất quan trọng
+
+Sau khi lỡ xóa nhầm dữ liệu:
+
+ngừng dùng ổ ngay
+
+không chép thêm file
+
+không cài tool cứu dữ liệu vào chính ổ đó
+
+nếu dữ liệu quan trọng thì image trước
+
+9. Fragmentation là gì?
+
+Fragmentation = file không nằm liên tục trên đĩa.
+
+Ví dụ
+
+Một file đáng ra có thể nằm:
+
+cluster 50 → 51 → 52 → 53
+
+Nhưng do cấp phát rải rác, nó lại thành:
+
+50 → 51 → 90 → 91 → 145
+
+Đó là file bị phân mảnh.
+
+9.1 Fragmentation ảnh hưởng gì tới recovery?
+
+Nếu metadata còn, file system vẫn biết cách nối lại:
+
+50 xong tới 51
+
+rồi tới 90
+
+rồi 91
+
+rồi 145
+
+Không vấn đề lớn.
+
+Nhưng nếu metadata mất, tool carving chỉ nhìn dữ liệu thô, nó có thể:
+
+lấy 50, 51 rồi đoán sai phần tiếp theo
+
+hoặc cắt file giữa chừng
+
+hoặc ghép sai
+
+Nên file fragmented khó recover chính xác hơn, nhất là khi chỉ dựa vào carving.
+
+9.2 File nào dễ bị fragmentation?
+
+Thường là:
+
+file lớn
+
+ổ đã dùng lâu
+
+ổ gần đầy
+
+ghi/xóa nhiều lần
+
+Trong các bài lab đầu, bạn nên dùng cả:
+
+file nhỏ
+
+file lớn
+
+để thấy sự khác biệt.
+
+10. File carving là gì?
+
+File carving là kỹ thuật tìm file dựa trên chính nội dung file, không phụ thuộc hoàn toàn vào metadata.
+
+Nó hoạt động kiểu gì?
+
+Nhiều định dạng file có “dấu hiệu nhận dạng” ở đầu file, ví dụ:
+
+JPG có signature
+
+PNG có signature
+
+PDF có chuỗi mở đầu đặc trưng
+
+ZIP/DOCX cũng có dấu hiệu riêng
+
+Tool sẽ quét image hoặc toàn bộ ổ để tìm các dấu hiệu này.
+
+Khi thấy, nó cố lấy ra phần dữ liệu tương ứng thành một file.
+
+10.1 Khi nào cần file carving?
+
+Khi:
+
+metadata hỏng
+
+file system lỗi nặng
+
+quick format làm mất cấu trúc cũ
+
+mất tên file
+
+không khôi phục được theo cách thông thường
+
+10.2 Ưu điểm của file carving
+
+cứu được khi metadata gần như mất
+
+hữu ích sau format hoặc file system corruption
+
+mạnh với các loại file phổ biến như ảnh, pdf, zip
+
+10.3 Nhược điểm của file carving
+
+thường mất tên file gốc
+
+mất cấu trúc thư mục
+
+có thể không biết ngày giờ thật
+
+file bị phân mảnh dễ recover lỗi
+
+có thể ra nhiều file rác hoặc trùng
+
+10.4 So sánh nhanh
+Recovery theo file system
+
+Dựa vào metadata.
+
+Ưu điểm:
+
+giữ được tên file
+
+giữ được thư mục
+
+thường chính xác hơn
+
+Recovery bằng carving
+
+Dựa vào nội dung thô của file.
+
+Ưu điểm:
+
+cứu được khi metadata hỏng
+
+Nhược điểm:
+
+mất thông tin gốc
+
+dễ lỗi hơn
+
+Tóm tắt chặng 2 bằng logic rất ngắn
+Delete
+
+Thường xóa dấu vết quản lý trước, chưa chắc xóa sạch data ngay.
+
+Quick format
+
+Thường ghi lại cấu trúc file system, làm mất khả năng truy cập file cũ nhưng data có thể còn.
+
+Full format
+
+Mạnh hơn, recovery khó hơn.
+
+Overwrite
+
+Dữ liệu mới đè lên dữ liệu cũ. Đây là thứ phá recovery mạnh nhất.
+
+Fragmentation
+
+File bị chia nhiều mảnh. Metadata còn thì nối được, metadata mất thì recovery khó.
+
+File carving
+
+Quét dữ liệu thô để tìm file khi metadata không còn đáng tin.

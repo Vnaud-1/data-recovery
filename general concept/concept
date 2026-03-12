@@ -1,0 +1,57 @@
+Bước 1
+
+Mất kiểu gì?
+
+xóa file?
+
+quick format?
+
+mất phân vùng?
+
+file system lỗi?
+
+thiết bị không nhận?
+
+Bước 2
+
+Thiết bị còn đọc được không?
+
+có hiện dung lượng đúng không
+
+có mount được không
+
+có báo format không
+
+có tiếng lỗi, disconnect liên tục không
+
+Bước 3
+
+Metadata còn không?
+
+còn thấy tên file không
+
+còn thấy folder structure không
+
+tool có detect file system cũ không
+
+Bước 4
+
+Có khả năng bị ghi đè chưa?
+
+sau khi mất file có chép thêm gì không
+
+có cài phần mềm cứu vào chính USB đó không
+
+có format rồi dùng tiếp không
+
+Bước 5
+
+Nên recovery kiểu nào?
+
+file system recovery
+
+partition recovery
+
+carving
+
+imaging trước rồi mới xử lý
